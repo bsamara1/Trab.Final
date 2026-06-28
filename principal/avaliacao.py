@@ -156,7 +156,7 @@ class App(ctk.CTk):
         # ==================================================
         
         ctk.CTkLabel(
-            self.main,
+            self.main,  
             text="Gerir todos os estudantes registados.",
             text_color="gray"
         ).pack(anchor="w")
