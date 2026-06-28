@@ -1,6 +1,9 @@
 import customtkinter as ctk
 from tkinter import messagebox
 from PIL import Image
+import sqlite3
+import customtkinter as ctk
+from dashboard import App
 
 
 class Login:
@@ -235,7 +238,7 @@ class Login:
 
         # ==================================================
         # BOTÃO LOGIN
-        # ==================================================
+        # ==5================================================
         ctk.CTkButton(
             self.card,
             text="Entrar",
@@ -271,25 +274,9 @@ class Login:
             command=self.criar_conta
         ).pack(side="left")
 
-    # ==================================================
+        # ==================================================
     # FUNÇÕES
     # ==================================================
-
-    def login(self):
-
-        email = self.email.get()
-        senha = self.senha.get()
-
-        if email == "admin@sibes.cv" and senha == "1234":
-            messagebox.showinfo(
-                "Sucesso",
-                "Login efetuado com sucesso!"
-            )
-        else:
-            messagebox.showerror(
-                "Erro",
-                "Credenciais inválidas!"
-            )
 
     def criar_conta(self):
 
@@ -301,14 +288,75 @@ class Login:
         CriarConta(janela_registo)
 
     def esqueceu_senha(self):
+
         messagebox.showinfo(
             "Recuperação",
             "Instruções enviadas para o seu email."
         )
 
+    def login(self):
+
+        email = self.email.get().strip()
+        senha = self.senha.get().strip()
+
+        if email == "" or senha == "":
+
+            messagebox.showwarning(
+                "Campos Vazios",
+                "Preencha o email e a palavra-passe."
+            )
+            return
+
+        try:
+
+            conn = sqlite3.connect("C:/Users/Surface Owner/Documents/PL/Trab.Final/database/sibes.db")
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                SELECT *
+                FROM utilizadores
+                WHERE email = ?
+                AND senha = ?
+            """, (email, senha))
+
+            utilizador = cursor.fetchone()
+
+            conn.close()
+
+            if utilizador:
+
+                messagebox.showinfo(
+                    "Sucesso",
+                    "Login efetuado com sucesso!"
+                )
+
+                self.root.destroy()
+
+                dashboard = App()
+                dashboard.mainloop()
+
+            else:
+
+                messagebox.showerror(
+                    "Erro",
+                    "Email ou palavra-passe inválidos."
+                )
+
+        except Exception as erro:
+
+            messagebox.showerror(
+                "Erro",
+                f"Erro ao aceder à base de dados:\n{erro}"
+            )
+
 
 if __name__ == "__main__":
 
+    ctk.set_appearance_mode("light")
+    ctk.set_default_color_theme("blue")
+
     root = ctk.CTk()
+
     app = Login(root)
+
     root.mainloop()
