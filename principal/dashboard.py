@@ -1,5 +1,4 @@
 import customtkinter as ctk
-from tkinter import messagebox
 
 
 class App(ctk.CTk):
@@ -7,167 +6,161 @@ class App(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("SIBES - Painel Principal")
+        self.title("SIBES")
         self.state("zoomed")
+        self.configure(fg_color="#F4F6FB")
 
-        ctk.set_appearance_mode("light")
-        ctk.set_default_color_theme("blue")
+        self.build_ui()
 
-        self.container = ctk.CTkFrame(self)
+    def build_ui(self):
+
+        # ==================================================
+        # MAIN CONTAINER
+        # ==================================================
+        self.container = ctk.CTkFrame(self, fg_color="#F4F6FB")
         self.container.pack(fill="both", expand=True)
 
-        self.sidebar()
-        self.frames()
+        # ==================================================
+        # SIDEBAR
+        # ==================================================
+        self.sidebar = ctk.CTkFrame(self.container, width=240, fg_color="#0B2A4A")
+        self.sidebar.pack(side="left", fill="y")
+        self.sidebar.pack_propagate(False)
 
-        self.show_frame("dashboard")
+        ctk.CTkLabel(
+            self.sidebar,
+            text="SIBES",
+            font=("Segoe UI", 22, "bold"),
+            text_color="white"
+        ).pack(pady=30)
 
-    # ==================================================
-    # SIDEBAR
-    # ==================================================
-    def sidebar(self):
+        menu = [
+            "Painel Principal",
+            "Estudantes",
+            "Bolsas",
+            "Candidaturas",
+            "Avaliação (Prolog)",
+            "Relatórios",
+            "Utilizadores",
+            "Definições"
+        ]
 
-        self.menu = ctk.CTkFrame(self.container, width=200, fg_color="#081A3C")
-        self.menu.pack(side="left", fill="y")
-        self.menu.pack_propagate(False)
+        for item in menu:
+            ctk.CTkButton(
+                self.sidebar,
+                text=item,
+                fg_color="transparent",
+                text_color="white",
+                anchor="w",
+                hover_color="#133A63"
+            ).pack(fill="x", padx=15, pady=5)
 
-        ctk.CTkButton(self.menu, text="Painel Principal",
-                      command=lambda: self.show_frame("dashboard")).pack(pady=10)
+        ctk.CTkButton(
+            self.sidebar,
+            text="Terminar Sessão",
+            fg_color="transparent",
+            text_color="#FF6B6B",
+            hover_color="#2A3F5F"
+        ).pack(side="bottom", pady=20, padx=15)
 
-        ctk.CTkButton(self.menu, text="Estudantes",
-                      command=lambda: self.show_frame("estudantes")).pack(pady=10)
+        # ==================================================
+        # MAIN AREA
+        # ==================================================
+        self.main = ctk.CTkFrame(self.container, fg_color="transparent")
+        self.main.pack(side="left", fill="both", expand=True, padx=20, pady=20)
 
-        ctk.CTkButton(self.menu, text="Bolsas",
-                      command=lambda: self.show_frame("bolsas")).pack(pady=10)
+        # TOP BAR
+        topbar = ctk.CTkFrame(self.main, fg_color="white", corner_radius=12, height=60)
+        topbar.pack(fill="x")
 
-        ctk.CTkButton(self.menu, text="Candidaturas",
-                      command=lambda: self.show_frame("candidaturas")).pack(pady=10)
+        ctk.CTkLabel(
+            topbar,
+            text="Painel Principal",
+            font=("Segoe UI", 20, "bold"),
+            text_color="#0B2A4A"
+        ).pack(side="left", padx=20)
 
-        ctk.CTkButton(self.menu, text="Avaliação",
-                      command=lambda: self.show_frame("avaliacao")).pack(pady=10)
+        user = ctk.CTkLabel(
+            topbar,
+            text="Administrador  🔔",
+            text_color="#0B2A4A"
+        )
+        user.pack(side="right", padx=20)
 
-        ctk.CTkButton(self.menu, text="Relatórios",
-                      command=lambda: self.show_frame("relatorios")).pack(pady=10)
+        # ==================================================
+        # WELCOME
+        # ==================================================
+        ctk.CTkLabel(
+            self.main,
+            text="Bem-vindo, Administrador! 👋",
+            font=("Segoe UI", 22, "bold"),
+            text_color="#0B2A4A"
+        ).pack(anchor="w", pady=(20, 5))
 
-        ctk.CTkButton(self.menu, text="Perfil",
-                      command=lambda: self.show_frame("perfil")).pack(pady=10)
+        ctk.CTkLabel(
+            self.main,
+            text="Aqui está um resumo geral do sistema.",
+            text_color="gray"
+        ).pack(anchor="w")
 
-    # ==================================================
-    # FRAMES
-    # ==================================================
-    def frames(self):
+        # ==================================================
+        # CARDS
+        # ==================================================
+        cards_frame = ctk.CTkFrame(self.main, fg_color="transparent")
+        cards_frame.pack(fill="x", pady=20)
 
-        self.frames_dict = {}
+        def card(title, value, color):
+            frame = ctk.CTkFrame(cards_frame, fg_color=color, corner_radius=15, width=200, height=100)
+            frame.pack(side="left", expand=True, padx=10)
+            frame.pack_propagate(False)
 
-        self.frames_dict["dashboard"] = self.dashboard_frame()
-        self.frames_dict["estudantes"] = self.estudantes_frame()
-        self.frames_dict["bolsas"] = self.bolsas_frame()
-        self.frames_dict["candidaturas"] = self.candidaturas_frame()
-        self.frames_dict["avaliacao"] = self.avaliacao_frame()
-        self.frames_dict["relatorios"] = self.relatorios_frame()
-        self.frames_dict["perfil"] = self.perfil_frame()
+            ctk.CTkLabel(frame, text=value, font=("Segoe UI", 26, "bold")).pack(pady=(15, 0))
+            ctk.CTkLabel(frame, text=title).pack()
 
-        for f in self.frames_dict.values():
-            f.place(relx=0.2, rely=0, relwidth=0.8, relheight=1)
+        card("Estudantes Registados", "120", "#E8F1FF")
+        card("Bolsas Disponíveis", "15", "#EAF7EA")
+        card("Candidaturas Submetidas", "85", "#FFF3E5")
+        card("Aprovados Este ano", "40", "#F2E8FF")
 
-    # ==================================================
-    # TROCA DE PÁGINA
-    # ==================================================
-    def show_frame(self, name):
+        # ==================================================
+        # CONTENT (GRAPH + TABLE)
+        # ==================================================
+        content = ctk.CTkFrame(self.main, fg_color="transparent")
+        content.pack(fill="both", expand=True)
 
-        frame = self.frames_dict[name]
-        frame.tkraise()
+        # LEFT (GRAPH)
+        left = ctk.CTkFrame(content, fg_color="white", corner_radius=15)
+        left.pack(side="left", fill="both", expand=True, padx=10)
 
-    # ==================================================
-    # 2. PAINEL PRINCIPAL
-    # ==================================================
-    def dashboard_frame(self):
+        ctk.CTkLabel(
+            left,
+            text="Candidaturas por Estado",
+            font=("Segoe UI", 16, "bold")
+        ).pack(pady=10)
 
-        frame = ctk.CTkFrame(self.container, fg_color="#F5F7FB")
+        ctk.CTkLabel(left, text="(Gráfico aqui)").pack(expand=True)
 
-        ctk.CTkLabel(frame, text="Painel Principal",
-                     font=("Segoe UI", 28, "bold")).pack(pady=20)
+        # RIGHT (TABLE)
+        right = ctk.CTkFrame(content, fg_color="white", corner_radius=15)
+        right.pack(side="left", fill="both", expand=True, padx=10)
 
-        ctk.CTkLabel(frame, text="Bem-vindo Administrador").pack()
+        ctk.CTkLabel(
+            right,
+            text="Candidaturas Recentes",
+            font=("Segoe UI", 16, "bold")
+        ).pack(pady=10)
 
-        return frame
-
-    # ==================================================
-    # 3. ESTUDANTES
-    # ==================================================
-    def estudantes_frame(self):
-
-        frame = ctk.CTkFrame(self.container, fg_color="#F5F7FB")
-
-        ctk.CTkLabel(frame, text="Gestão de Estudantes",
-                     font=("Segoe UI", 28, "bold")).pack(pady=20)
-
-        ctk.CTkButton(frame, text="+ Adicionar Estudante",
-                      command=lambda: messagebox.showinfo("Info", "Adicionar estudante")).pack()
-
-        return frame
-
-    # ==================================================
-    # 4. BOLSAS
-    # ==================================================
-    def bolsas_frame(self):
-
-        frame = ctk.CTkFrame(self.container, fg_color="#F5F7FB")
-
-        ctk.CTkLabel(frame, text="Gestão de Bolsas",
-                     font=("Segoe UI", 28, "bold")).pack(pady=20)
-
-        return frame
-
-    # ==================================================
-    # 5. CANDIDATURAS
-    # ==================================================
-    def candidaturas_frame(self):
-
-        frame = ctk.CTkFrame(self.container, fg_color="#F5F7FB")
-
-        ctk.CTkLabel(frame, text="Gestão de Candidaturas",
-                     font=("Segoe UI", 28, "bold")).pack(pady=20)
-
-        return frame
-
-    # ==================================================
-    # 6. AVALIAÇÃO
-    # ==================================================
-    def avaliacao_frame(self):
-
-        frame = ctk.CTkFrame(self.container, fg_color="#F5F7FB")
-
-        ctk.CTkLabel(frame, text="Avaliação Inteligente",
-                     font=("Segoe UI", 28, "bold")).pack(pady=20)
-
-        return frame
-
-    # ==================================================
-    # 7. RELATÓRIOS
-    # ==================================================
-    def relatorios_frame(self):
-
-        frame = ctk.CTkFrame(self.container, fg_color="#F5F7FB")
-
-        ctk.CTkLabel(frame, text="Relatórios e Estatísticas",
-                     font=("Segoe UI", 28, "bold")).pack(pady=20)
-
-        return frame
-
-    # ==================================================
-    # 8. PERFIL
-    # ==================================================
-    def perfil_frame(self):
-
-        frame = ctk.CTkFrame(self.container, fg_color="#F5F7FB")
-
-        ctk.CTkLabel(frame, text="Perfil do Utilizador",
-                     font=("Segoe UI", 28, "bold")).pack(pady=20)
-
-        return frame
+        for i in range(5):
+            ctk.CTkLabel(
+                right,
+                text=f"Aluno {i+1} - Bolsa de Mérito - Pendente",
+                anchor="w"
+            ).pack(fill="x", padx=10, pady=5)
 
 
+# ==================================================
+# RUN
+# ==================================================
 if __name__ == "__main__":
-
     app = App()
     app.mainloop()
