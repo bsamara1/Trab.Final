@@ -126,10 +126,19 @@ def criar_base():
     )
     """)
 
+def inserir_estudante(nome, email, telefone, universidade, curso, media, rendimento):
+    conn = conectar()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO estudantes
+        (nome, email, telefone, universidade, curso, media, rendimento, data_registo, data_criacao)
+        VALUES (?, ?, ?, ?, ?, ?, ?, DATE('now'), DATE('now'))
+    """, (nome, email, telefone, universidade, curso, media, rendimento))
+
     conn.commit()
     conn.close()
-
-    print("Base de dados criada com sucesso!")
+    
 
 
 if __name__ == "__main__":

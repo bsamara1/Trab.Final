@@ -1,9 +1,7 @@
 import customtkinter as ctk
 from PIL import Image
-import sqlite3
-
-conn = sqlite3.connect("sibes.db")
-cursor = conn.cursor()
+from database.database import conectar
+from principal.janela_estudante import JanelaEstudante
 
 
 class App(ctk.CTk):
@@ -104,11 +102,7 @@ class App(ctk.CTk):
         # ==================================================
         # RODAPÉ SIDEBAR
         # ==================================================
-        ctk.CTkFrame(
-            self.sidebar,
-            height=1,
-            fg_color="#35506E"
-        ).pack(side="bottom", fill="x", padx=15, pady=(0, 10))
+        
 
         ctk.CTkButton(
             self.sidebar,
@@ -121,6 +115,11 @@ class App(ctk.CTk):
             text_color="#FF6B6B",
             height=45
         ).pack(side="bottom", fill="x", padx=15, pady=15)
+        ctk.CTkFrame(
+            self.sidebar,
+            height=1,
+            fg_color="#35506E"
+        ).pack(side="bottom", fill="x", padx=15, pady=(0, 10))
 
         # ==================================================
         # ÁREA PRINCIPAL
@@ -166,6 +165,7 @@ class App(ctk.CTk):
         add_btn = ctk.CTkButton(
             topbar,
             text="+ Adicionar Estudante",
+            command=self.abrir_janela_estudante,
             fg_color="#2563EB",
             hover_color="#1D4ED8",
             width=200,
@@ -213,12 +213,12 @@ class App(ctk.CTk):
         # ==================================================
         # TABELA
         # ==================================================
-        table_card = ctk.CTkFrame(
+        self.table_card = ctk.CTkFrame(
             self.main,
             fg_color="white",
             corner_radius=10
         )
-        table_card.pack(fill="both", expand=True)
+        self.table_card.pack(fill="both", expand=True)
 
         # ==================================================
         # CABEÇALHO
@@ -257,13 +257,7 @@ class App(ctk.CTk):
         # ==================================================
         # DADOS
         # ==================================================
-        estudantes = [
-            [1, "João Silva", "joao@gmail.com", "UniCV", "Eng. Informática", "15.5", "35.000$"],
-            [2, "Ana Santos", "ana@gmail.com", "UniPiaget", "Gestão", "16.0", "28.000$"],
-            [3, "Carlos Lima", "carlos@gmail.com", "UniCV", "Contabilidade", "14.2", "40.000$"],
-            [4, "Maria Costa", "maria@gmail.com", "UniMindelo", "Direito", "12.1", "30.000$"],
-            [5, "Pedro Borges", "pedro@gmail.com", "UniCV", "Eng. Civil", "13.8", "45.000$"]
-        ]
+        estudantes = self.carregar_estudantes()
 
         for estudante in estudantes:
 
@@ -317,8 +311,79 @@ class App(ctk.CTk):
                 height=1,
                 fg_color="#E5E7EB"
             ).pack(fill="x")
+    def abrir_janela_estudante(self):
+        JanelaEstudante(self)
+    def carregar_estudantes(self):
+        conn = conectar()
+        cursor = conn.cursor()
 
+        cursor.execute("""
+            SELECT
+                id,
+                nome,
+                email,
+                universidade,
+                curso,
+                media,
+                rendimento
+            FROM estudantes
+            ORDER BY id
+        """)
 
+        dados = cursor.fetchall()
+
+        conn.close()
+
+        return dados
+    
+    def atualizar_tabela(self):
+
+        for widget in self.table_card.winfo_children():
+            widget.destroy()
+
+        self.build_table()
+
+    def build_table(self):
+
+        estudantes = self.carregar_estudantes()
+
+        headers = [
+            "ID", "Nome", "Email", "Universidade",
+            "Curso", "Média", "Rendimento", "Ações"
+        ]
+
+        widths = [50, 150, 220, 140, 180, 80, 120, 120]
+
+        header = ctk.CTkFrame(self.table_card, fg_color="#F8FAFC")
+        header.pack(fill="x")
+
+        for texto, largura in zip(headers, widths):
+            ctk.CTkLabel(
+                header,
+                text=texto,
+                width=largura,
+                font=("Segoe UI", 12, "bold"),
+                text_color="#334155"
+            ).pack(side="left", padx=5, pady=10)
+
+        for estudante in estudantes:
+
+            row = ctk.CTkFrame(self.table_card, fg_color="white")
+            row.pack(fill="x")
+
+            for valor, largura in zip(estudante, widths[:-1]):
+                ctk.CTkLabel(
+                    row,
+                    text=str(valor),
+                    width=largura,
+                    anchor="w"
+                ).pack(side="left", padx=5)
+
+            actions = ctk.CTkFrame(row, fg_color="transparent")
+            actions.pack(side="left")
+
+            ctk.CTkButton(actions, text="✎", width=30).pack(side="left", padx=2)
+            ctk.CTkButton(actions, text="🗑", width=30).pack(side="left", padx=2)
 # ==================================================
 # EXECUTAR
 # ==================================================
